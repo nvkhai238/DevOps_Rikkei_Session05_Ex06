@@ -1,0 +1,3 @@
+# Send only the boot jar to the Docker daemon (small, fast build context)
+*
+!build/libs/*.jar

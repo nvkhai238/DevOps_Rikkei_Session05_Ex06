@@ -1,0 +1,92 @@
+name: quickbite
+
+# All values come from .env (same folder); see .env.example for the keys
+services:
+  quickbite-gateway:
+    build: ./gateway-service
+    image: quickbite-gateway-service:latest
+    container_name: quickbite-gateway
+    ports:
+      - "${GATEWAY_SERVER_PORT}:${GATEWAY_SERVER_PORT}"
+    environment:
+      SERVER_PORT: ${GATEWAY_SERVER_PORT}
+    depends_on:
+      - quickbite-user
+      - quickbite-restaurant
+      - quickbite-order
+      - quickbite-notification
+    networks:
+      - quickbite-net
+
+  quickbite-user:
+    build: ./user-service
+    image: quickbite-user-service:latest
+    container_name: quickbite-user
+    # Internal only: reachable from quickbite-net, not published to the host
+    expose:
+      - "${USER_SERVER_PORT}"
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${USER_DB_NAME}
+      DB_USERNAME: ${USER_DB_USERNAME}
+      DB_PASSWORD: ${USER_DB_PASSWORD}
+      SERVER_PORT: ${USER_SERVER_PORT}
+    networks:
+      - quickbite-net
+
+  quickbite-restaurant:
+    build: ./restaurant-service
+    image: quickbite-restaurant-service:latest
+    container_name: quickbite-restaurant
+    # Internal only: reachable from quickbite-net, not published to the host
+    expose:
+      - "${RESTAURANT_SERVER_PORT}"
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${RESTAURANT_DB_NAME}
+      DB_USERNAME: ${RESTAURANT_DB_USERNAME}
+      DB_PASSWORD: ${RESTAURANT_DB_PASSWORD}
+      SERVER_PORT: ${RESTAURANT_SERVER_PORT}
+    networks:
+      - quickbite-net
+
+  quickbite-order:
+    build: ./order-service
+    image: quickbite-order-service:latest
+    container_name: quickbite-order
+    # Internal only: reachable from quickbite-net, not published to the host
+    expose:
+      - "${ORDER_SERVER_PORT}"
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${ORDER_DB_NAME}
+      DB_USERNAME: ${ORDER_DB_USERNAME}
+      DB_PASSWORD: ${ORDER_DB_PASSWORD}
+      SERVER_PORT: ${ORDER_SERVER_PORT}
+    networks:
+      - quickbite-net
+
+  quickbite-notification:
+    build: ./notification-service
+    image: quickbite-notification-service:latest
+    container_name: quickbite-notification
+    # Internal only: reachable from quickbite-net, not published to the host
+    expose:
+      - "${NOTIFICATION_SERVER_PORT}"
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${NOTIFICATION_DB_NAME}
+      DB_USERNAME: ${NOTIFICATION_DB_USERNAME}
+      DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD}
+      SERVER_PORT: ${NOTIFICATION_SERVER_PORT}
+    networks:
+      - quickbite-net
+
+# Created outside this project (Session 4); Compose only joins it and never deletes it
+networks:
+  quickbite-net:
+    external: true

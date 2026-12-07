@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+          - id: user
+            uri: http://quickbite-user:8081
+            predicates:
+              - Path=/api/v1/users/**
+            filters:
+              # /api/v1/users/actuator/health -> /actuator/health on the backend
+              - StripPrefix=3
+          - id: restaurant
+            uri: http://quickbite-restaurant:8082
+            predicates:
+              - Path=/api/v1/restaurants/**
+            filters:
+              # /api/v1/restaurants/actuator/health -> /actuator/health on the backend
+              - StripPrefix=3
+          - id: order
+            uri: http://quickbite-order:8083
+            predicates:
+              - Path=/api/v1/orders/**
+            filters:
+              # /api/v1/orders/actuator/health -> /actuator/health on the backend
+              - StripPrefix=3
+          - id: notification
+            uri: http://quickbite-notification:8084
+            predicates:
+              - Path=/api/v1/notifications/**
+            filters:
+              # /api/v1/notifications/actuator/health -> /actuator/health on the backend
+              - StripPrefix=3
+
+server:
+  port: ${SERVER_PORT:8080}
